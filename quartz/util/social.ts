@@ -173,24 +173,6 @@ export function resolveSocialDeck(
   return description
 }
 
-export function resolveSocialSection(
-  fileData: QuartzPluginData,
-  siteMetadata = resolveSiteSocialMetadata(fileData),
-): string {
-  if (
-    typeof fileData.frontmatter?.socialSection === "string" &&
-    fileData.frontmatter.socialSection
-  ) {
-    return fileData.frontmatter.socialSection.trim()
-  }
-
-  if (siteMetadata.section && siteMetadata.section.trim().length > 0) {
-    return siteMetadata.section.trim()
-  }
-
-  return ""
-}
-
 export function resolveSocialImage(
   fileData: QuartzPluginData,
   siteMetadata = resolveSiteSocialMetadata(fileData),

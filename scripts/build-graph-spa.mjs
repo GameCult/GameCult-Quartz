@@ -174,7 +174,7 @@ async function main() {
   await buildNorn(norn)
   const vitePath = path.join(graphRoot, "node_modules", "vite", "bin", "vite.js")
   if (!(await exists(vitePath))) {
-    throw new Error(`Graph SPA dependencies are missing. Run npm install in '${graphRoot}'.`)
+    throw new Error(`Graph SPA dependencies are missing. Run 'npm ci' in '${graphRoot}'.`)
   }
   await runProcess(
     process.execPath,

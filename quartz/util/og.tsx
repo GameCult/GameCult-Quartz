@@ -137,7 +137,6 @@ export type SocialImageOptions = {
   imageStructure: (
     options: ImageOptions & {
       userOpts: UserOpts
-      iconBase64?: string
       imageBase64?: string
     },
   ) => JSXInternal.Element
@@ -158,10 +157,6 @@ export type ImageOptions = {
    * short deck/tagline to use inside the image card
    */
   deck: string
-  /**
-   * section label for the card
-   */
-  section?: string
   /**
    * header + body font to be used when generating satori image (as promise to work around sync in component)
    */

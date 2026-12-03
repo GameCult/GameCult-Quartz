@@ -16,7 +16,7 @@ Site-specific content, mastheads, sidebars, render hooks, and custom chrome stay
 
 - **Entry points:** `scripts/build-site.mjs` (stage a site repo against this engine), `scripts/build-graph-spa.mjs` (build the shared graph SPA into a consumer), `quartz/graph-spa` (the SPA source) and `.github/workflows/quartz-pages.yml` (the reusable Pages workflow).
 - **Live:** the engine and workflow serve `gamecult-site` and `AetheriaLore`; the graph SPA serves the deployed Mimir and gamecult.org sites under its default `epiphany-graph` asset route.
-- **Migrating:** that default route is a compatibility contract. New or migrated consumers pass the `norn-graph` asset paths and `gamecult-norn-graph-root` explicitly. Future sprite staging extends Sai rather than adding a site-local player.
+- **Migrating:** that default route is a compatibility contract. New or migrated consumers pass the `norn-graph` asset paths and `gamecult-norn-graph-root` explicitly.
 
 ## Consumer Repo Shape
 
@@ -73,41 +73,6 @@ GameCult-Quartz owns content-index projection, article loading, hash navigation,
 and the fullscreen shell. Norn owns graph interaction and rendering. Consumer
 sites provide taxonomy, filtering, placement, and presentation through
 `GameCultGraphSpaShell` configuration and overlay styles.
-
-## Shared Interactive Embeds
-
-### `Plugin.InkEmbedder`
-
-Use `Plugin.InkEmbedder()` in a consumer site's emitter list to enable reusable
-Ink embeds. The plugin copies Sai's packaged browser assets from `@gamecult/sai`
-into the built site's `/static/interactive/` directory and injects the player
-CSS and script.
-
-Authors embed stories with plain HTML:
-
-```html
-<div
-  class="sai-player"
-  data-ink-format="visual-novel"
-  data-ink-story="/static/interactive/example/story.ink.json"
-  data-visual-manifest="/static/interactive/example/visual-manifest.json"
-  data-scene-label="Scene Name"
-></div>
-```
-
-Supported formats:
-
-- `data-ink-format="raven"` or omitted: cheap interactive-fiction transcript
-  layout for Raven Collective-style Ink.
-- `data-ink-format="visual-novel"`: fixed scene view with bottom dialogue bar,
-  speaker avatar, and choices/continue controls inside the dialogue surface.
-- `data-ink-format="cinematic"`: slide/deck layout with background plates,
-  captions, and optional references.
-
-The legacy `data-ink-mode` attribute still works. Future sprite staging should
-extend Sai rather than inventing another site-local player. Existing
-`.aetheria-ink-player` containers are still initialised by Sai as a migration
-bridge, but new embeds should use `.sai-player`.
 
 ## Shared Components
 

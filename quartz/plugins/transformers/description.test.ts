@@ -107,3 +107,35 @@ test("extractDescriptionText keeps the first paragraph when it is normal content
     "This first paragraph is the actual summary, not decorative throat-clearing.",
   )
 })
+
+test("extractDescriptionText keeps an unquoted emphasized opening paragraph", () => {
+  const tree: Root = {
+    type: "root",
+    children: [
+      {
+        type: "element",
+        tagName: "h1",
+        properties: {},
+        children: [{ type: "text", value: "Why Aetheria Went Quiet" }],
+      },
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [
+          {
+            type: "element",
+            tagName: "em",
+            properties: {},
+            children: [{ type: "text", value: "This opening note is emphasized, not a tagline." }],
+          },
+        ],
+      },
+    ],
+  }
+
+  assert.equal(
+    extractDescriptionText(tree, "Why Aetheria Went Quiet"),
+    "This opening note is emphasized, not a tagline.",
+  )
+})

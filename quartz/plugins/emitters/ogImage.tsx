@@ -1,7 +1,7 @@
 import { QuartzEmitterPlugin } from "../types"
 import { i18n } from "../../i18n"
 import { unescapeHTML } from "../../util/escape"
-import { FullSlug, getFileExtension, isAbsoluteURL, joinSegments, QUARTZ } from "../../util/path"
+import { FullSlug, getFileExtension, isAbsoluteURL } from "../../util/path"
 import { ImageOptions, SocialImageOptions, defaultImage, getSatoriFonts } from "../../util/og"
 import sharp from "sharp"
 import satori, { SatoriOptions } from "satori"
@@ -12,12 +12,12 @@ import { BuildCtx } from "../../util/ctx"
 import { QuartzPluginData } from "../vfile"
 import fs from "node:fs/promises"
 import { styleText } from "util"
+import { SiteSocialMetadata } from "../../util/siteOg"
 import {
   resolveSocialDeck,
   resolveSocialDescription,
   resolveSocialImage,
   resolveSocialMetadata,
-  resolveSocialSection,
   socialImageLocalPath,
   socialImageUrl,
 } from "../../util/social"
@@ -51,21 +51,13 @@ function imageMimeType(filePath: string) {
  * @param opts options for generating image
  */
 async function generateSocialImage(
-  { cfg, description, deck, section, fonts, title, fileData }: ImageOptions,
+  { cfg, description, deck, fonts, title, fileData }: ImageOptions,
   userOpts: SocialImageOptions,
+  socialMetadata: SiteSocialMetadata = resolveSocialMetadata(fileData),
 ): Promise<Readable> {
   const { width, height } = userOpts
-  const iconPath = joinSegments(QUARTZ, "static", "icon.png")
-  let iconBase64: string | undefined = undefined
   let imageBase64: string | undefined = undefined
-  try {
-    const iconData = await fs.readFile(iconPath)
-    iconBase64 = `data:image/png;base64,${iconData.toString("base64")}`
-  } catch (err) {
-    console.warn(styleText("yellow", `Warning: Could not find icon at ${iconPath}`))
-  }
 
-  const socialMetadata = resolveSocialMetadata(fileData)
   const socialImage = resolveSocialImage(fileData, socialMetadata)
   const localImagePath = socialImageLocalPath(fileData, socialImage)
 
@@ -91,10 +83,8 @@ async function generateSocialImage(
     title,
     description,
     deck,
-    section,
     fonts,
     fileData,
-    iconBase64,
     imageBase64,
   })
 
@@ -129,21 +119,20 @@ async function processOgImage(
     fileData,
     unescapeHTML(i18n(cfg.locale).propertyDefaults.description),
   )
-  const siteMetadata = resolveSocialMetadata(fileData)
-  const deck = resolveSocialDeck(fileData, description, siteMetadata)
-  const section = resolveSocialSection(fileData, siteMetadata)
+  const socialMetadata = resolveSocialMetadata(fileData)
+  const deck = resolveSocialDeck(fileData, description, socialMetadata)
 
   const stream = await generateSocialImage(
     {
       title,
       description,
       deck,
-      section,
       fonts,
       cfg,
       fileData,
     },
     fullOptions,
+    socialMetadata,
   )
 
   return write({
@@ -204,11 +193,15 @@ export const CustomOgImages: QuartzEmitterPlugin<Partial<SocialImageOptions>> = 
             const generatedOgImagePath = useGeneratedCard
               ? `https://${baseUrl}/${pageData.slug!}-og-image.webp`
               : undefined
-            const pageSiteMetadata = resolveSocialMetadata(pageData)
-            const pageSocialImage = resolveSocialImage(pageData, pageSiteMetadata)
-            const imageFromMetadata = socialImageUrl(baseUrl, pageData, pageSocialImage)
             const defaultOgImagePath = `https://${baseUrl}/static/og-image.png`
-            const ogImagePath = generatedOgImagePath ?? imageFromMetadata ?? defaultOgImagePath
+            const ogImagePath =
+              generatedOgImagePath ??
+              socialImageUrl(
+                baseUrl,
+                pageData,
+                resolveSocialImage(pageData, resolveSocialMetadata(pageData)),
+              ) ??
+              defaultOgImagePath
             const ogImageMimeType = imageMimeType(ogImagePath)
             return (
               <>

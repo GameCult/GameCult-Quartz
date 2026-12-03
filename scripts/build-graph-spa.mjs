@@ -40,20 +40,6 @@ async function exists(targetPath) {
   }
 }
 
-async function linkNodeModules(graphRoot) {
-  const source = path.join(engineRoot, "node_modules")
-  const dest = path.join(graphRoot, "node_modules")
-
-  if (!(await exists(source))) {
-    throw new Error(
-      "GameCult-Quartz dependencies are missing. Run `npm ci` in the GameCult-Quartz repo first.",
-    )
-  }
-
-  await fs.rm(dest, { recursive: true, force: true })
-  await fs.symlink(source, dest, "junction")
-}
-
 async function prepareNorn(nornRoot) {
   const viewerRoot = path.join(nornRoot, "web", "norn-viewer")
   const revisionPath = path.join(engineRoot, "quartz", "graph-spa", "norn-revision.txt")
@@ -186,7 +172,10 @@ async function main() {
   }
 
   await buildNorn(norn)
-  await linkNodeModules(graphRoot)
+  const vitePath = path.join(graphRoot, "node_modules", "vite", "bin", "vite.js")
+  if (!(await exists(vitePath))) {
+    throw new Error(`Graph SPA dependencies are missing. Run npm install in '${graphRoot}'.`)
+  }
   await runProcess(
     process.execPath,
     ["./node_modules/vite/bin/vite.js", "build", "--base", "./"],

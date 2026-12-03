@@ -26,7 +26,7 @@ function stripSurroundingQuotes(value: string) {
     .trim()
 }
 
-function isStandaloneTagline(node: RootContent) {
+export function isStandaloneTagline(node: RootContent): boolean {
   if (!isElementNode(node) || node.tagName !== "p") {
     return false
   }
@@ -44,7 +44,7 @@ function isStandaloneTagline(node: RootContent) {
   return taglinePattern.test(normalizeWhitespace(toString(child)))
 }
 
-function extractTopTagline(root?: HtmlRoot): string | undefined {
+export function extractTopTagline(root?: HtmlRoot): string | undefined {
   if (!root) {
     return undefined
   }

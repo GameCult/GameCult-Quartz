@@ -874,14 +874,9 @@ function mountGameCultGraph() {
     })
 }
 
-function scheduleGameCultGraphMount() {
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => mountGameCultGraph())
+} else {
   mountGameCultGraph()
-  window.setTimeout(mountGameCultGraph, 50)
-  window.setTimeout(mountGameCultGraph, 300)
-  window.setTimeout(mountGameCultGraph, 1000)
-  window.setTimeout(mountGameCultGraph, 2000)
 }
-
-document.addEventListener("nav", scheduleGameCultGraphMount)
-document.addEventListener("DOMContentLoaded", scheduleGameCultGraphMount)
-scheduleGameCultGraphMount()
+document.addEventListener("nav", () => mountGameCultGraph())

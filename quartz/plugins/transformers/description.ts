@@ -2,6 +2,7 @@ import { Element, Root as HTMLRoot, RootContent } from "hast"
 import { toString } from "hast-util-to-string"
 import { QuartzTransformerPlugin } from "../types"
 import { escapeHTML } from "../../util/escape"
+import { isStandaloneTagline } from "../../util/social"
 
 export interface Options {
   descriptionLength: number
@@ -36,23 +37,6 @@ function isMeaningfulNode(node: RootContent): boolean {
   return normalizeWhitespace(toString(node)).length > 0
 }
 
-function isStandalonePreviewTagline(node: RootContent): boolean {
-  if (!isElementNode(node) || node.tagName !== "p") {
-    return false
-  }
-
-  const meaningfulChildren = node.children.filter(
-    (child) => !(child.type === "text" && normalizeWhitespace(child.value).length === 0),
-  )
-
-  if (meaningfulChildren.length !== 1) {
-    return false
-  }
-
-  const onlyChild = meaningfulChildren[0]
-  return isElementNode(onlyChild) && ["em", "strong"].includes(onlyChild.tagName)
-}
-
 function isStructuredMetadataParagraph(node: RootContent): boolean {
   if (!isElementNode(node) || node.tagName !== "p") {
     return false
@@ -80,7 +64,7 @@ export function extractDescriptionText(tree: HTMLRoot, pageTitle?: string): stri
     startIdx++
   }
 
-  if (startIdx < children.length && pageTitle && isStandalonePreviewTagline(children[startIdx])) {
+  if (startIdx < children.length && pageTitle && isStandaloneTagline(children[startIdx])) {
     startIdx++
   }
 

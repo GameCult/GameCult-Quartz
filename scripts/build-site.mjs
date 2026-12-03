@@ -74,7 +74,7 @@ async function copyEngineScaffold(runtimeRoot) {
         recursive: true,
         filter: (candidate) => {
           const relative = path.relative(engineRoot, candidate).split(path.sep).join("/")
-          return relative !== "quartz/graph-spa/node_modules"
+          return relative !== "quartz/graph-spa"
         },
       })
     } else {

@@ -1,4 +1,6 @@
+import { createHash } from "crypto"
 import { FullSlug, joinSegments } from "../../util/path"
+import { AssetHashes } from "../../util/resources"
 import { QuartzEmitterPlugin } from "../types"
 
 // @ts-ignore
@@ -265,12 +267,18 @@ function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentReso
   }
 }
 
-// This emitter should not update the `resources` parameter. If it does, partial
-// rebuilds may not work as expected.
+function hashAssetContent(content: string): string {
+  return createHash("sha256").update(content).digest("hex").slice(0, 8)
+}
+
+// Populates `resources.assetHashes` on full emit and caches `lastHashes` so
+// incremental `partialEmit` rebuilds preserve the same hashes on fresh `resources`.
 export const ComponentResources: QuartzEmitterPlugin = () => {
+  let lastHashes: AssetHashes | undefined
+
   return {
     name: "ComponentResources",
-    async *emit(ctx, _content, _resources) {
+    async *emit(ctx, _content, resources) {
       const cfg = ctx.cfg.configuration
       // component specific scripts and styles
       const componentResources = getComponentResources(ctx)
@@ -335,23 +343,33 @@ export const ComponentResources: QuartzEmitterPlugin = () => {
         joinScripts(componentResources.afterDOMLoaded),
       ])
 
+      const cssContent = transform({
+        filename: "index.css",
+        code: Buffer.from(stylesheet),
+        minify: true,
+        targets: {
+          safari: (15 << 16) | (6 << 8), // 15.6
+          ios_saf: (15 << 16) | (6 << 8), // 15.6
+          edge: 115 << 16,
+          firefox: 102 << 16,
+          chrome: 109 << 16,
+        },
+        include: Features.MediaQueries,
+      }).code.toString()
+
+      const hashes: AssetHashes = {
+        css: hashAssetContent(cssContent),
+        prescript: hashAssetContent(prescript),
+        postscript: hashAssetContent(postscript),
+      }
+      lastHashes = hashes
+      resources.assetHashes = hashes
+
       yield write({
         ctx,
         slug: "index" as FullSlug,
         ext: ".css",
-        content: transform({
-          filename: "index.css",
-          code: Buffer.from(stylesheet),
-          minify: true,
-          targets: {
-            safari: (15 << 16) | (6 << 8), // 15.6
-            ios_saf: (15 << 16) | (6 << 8), // 15.6
-            edge: 115 << 16,
-            firefox: 102 << 16,
-            chrome: 109 << 16,
-          },
-          include: Features.MediaQueries,
-        }).code.toString(),
+        content: cssContent,
       })
 
       yield write({
@@ -368,6 +386,10 @@ export const ComponentResources: QuartzEmitterPlugin = () => {
         content: postscript,
       })
     },
-    async *partialEmit() {},
+    async *partialEmit(_ctx, _content, resources) {
+      if (lastHashes) {
+        resources.assetHashes = lastHashes
+      }
+    },
   }
 }

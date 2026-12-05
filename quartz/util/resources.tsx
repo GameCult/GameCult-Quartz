@@ -61,10 +61,17 @@ export function CSSResourceToStyleElement(resource: CSSResource, preserve?: bool
   }
 }
 
+export interface AssetHashes {
+  css?: string
+  prescript?: string
+  postscript?: string
+}
+
 export interface StaticResources {
   css: CSSResource[]
   js: JSResource[]
   additionalHead: (JSX.Element | ((pageData: QuartzPluginData) => JSX.Element))[]
+  assetHashes?: AssetHashes
 }
 
 export type StringResource = string | string[] | undefined

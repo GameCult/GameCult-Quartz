@@ -24,23 +24,28 @@ interface RenderComponents {
 }
 
 const headerRegex = new RegExp(/h[1-6]/)
+function versionedAsset(assetPath: string, hash?: string): string {
+  return hash ? `${assetPath}?v=${hash}` : assetPath
+}
+
 export function pageResources(
   baseDir: FullSlug | RelativeURL,
   staticResources: StaticResources,
 ): StaticResources {
   const contentIndexPath = joinSegments(baseDir, "static/contentIndex.json")
   const contentIndexScript = `const fetchData = fetch("${contentIndexPath}").then(data => data.json())`
+  const assetHashes = staticResources.assetHashes
 
   const resources: StaticResources = {
     css: [
       {
-        content: joinSegments(baseDir, "index.css"),
+        content: versionedAsset(joinSegments(baseDir, "index.css"), assetHashes?.css),
       },
       ...staticResources.css,
     ],
     js: [
       {
-        src: joinSegments(baseDir, "prescript.js"),
+        src: versionedAsset(joinSegments(baseDir, "prescript.js"), assetHashes?.prescript),
         loadTime: "beforeDOMReady",
         contentType: "external",
       },
@@ -56,7 +61,7 @@ export function pageResources(
   }
 
   resources.js.push({
-    src: joinSegments(baseDir, "postscript.js"),
+    src: versionedAsset(joinSegments(baseDir, "postscript.js"), assetHashes?.postscript),
     loadTime: "afterDOMReady",
     moduleType: "module",
     contentType: "external",

@@ -263,7 +263,13 @@ async function rebuild(changes: ChangeEvent[], clientRefresh: () => void, buildD
   )
 
   let emittedFiles = 0
-  for (const emitter of cfg.plugins.emitters) {
+  // Run ComponentResources before page/other emitters so staticResources.assetHashes
+  // is populated regardless of emitter order in quartz.config.ts.
+  const orderedEmitters = [
+    ...cfg.plugins.emitters.filter((emitter) => emitter.name === "ComponentResources"),
+    ...cfg.plugins.emitters.filter((emitter) => emitter.name !== "ComponentResources"),
+  ]
+  for (const emitter of orderedEmitters) {
     // Try to use partialEmit if available, otherwise assume the output is static
     const emitFn = emitter.partialEmit ?? emitter.emit
     const emitted = await emitFn(ctx, processedFiles, staticResources, changeEvents)
